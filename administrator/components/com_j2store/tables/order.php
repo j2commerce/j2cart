@@ -3705,13 +3705,18 @@ class J2StoreTableOrder extends F0FTable
 		$ordershipping_table->load(array(
 				'order_id'=>$this->order_id
 		));
-		$ordershipping_table->ordershipping_price      = $values['shipping_price'];
-		$ordershipping_table->ordershipping_extra      = $values['shipping_extra'];
-		$ordershipping_table->ordershipping_tax        = $values['shipping_tax'];
+        // The admin form posts a blank field as '', which PHP 8 refuses to add.
+        $price = (float) $values['shipping_price'];
+        $extra = (float) $values['shipping_extra'];
+        $tax   = (float) $values['shipping_tax'];
+
+        $ordershipping_table->ordershipping_price      = $price;
+        $ordershipping_table->ordershipping_extra      = $extra;
+        $ordershipping_table->ordershipping_tax        = $tax;
 		$ordershipping_table->ordershipping_code       = $values['shipping_code'];
 		$ordershipping_table->ordershipping_name       = $values['shipping_name'];
 		$ordershipping_table->ordershipping_type	   = $values['shipping_plugin'];
-		$ordershipping_table->ordershipping_total	   = $values['shipping_price']+$values['shipping_extra']+$values['shipping_tax'];
+        $ordershipping_table->ordershipping_total	   = $price + $extra + $tax;
 		$ordershipping_table->order_id = $this->order_id;
 		$ordershipping_table->store();
 		$this->_shipping_totals = $ordershipping_table;
