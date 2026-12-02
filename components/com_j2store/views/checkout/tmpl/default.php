@@ -888,11 +888,18 @@ $(document).on('click', '#button-payment-method', function() {
 
 
 			} else {
+				// The token printed with this page goes stale if the page is cached or the
+				// session changes during checkout. The payment form was loaded over AJAX,
+				// so prefer its token and keep the page's own only as a fallback.
+				var token = $('#shipping-payment-method input[type="hidden"][value="1"]')
+					.filter(function() { return /^[0-9a-f]{32}$/.test(this.name); })
+					.attr('name') || '<?php echo JSession::getFormToken(); ?>';
+
 				$.ajax({
 					url: '<?php echo $ajax_base_url; ?>',
 					type: 'post',
 					cache: false,
-					data: 'option=com_j2store&view=checkout&task=confirm&<?php echo JSession::getFormToken(); ?>=1',
+					data: 'option=com_j2store&view=checkout&task=confirm&' + token + '=1',
 					dataType: 'html',
 					success: function(html) {
 						$('#confirm .checkout-content').html(html);
