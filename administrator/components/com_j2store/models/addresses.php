@@ -107,7 +107,9 @@ class J2StoreModelAddresses extends F0FModel {
 			$sets= array( );
 		}
 		if(!isset($sets[$address_id])) {
-			$address_table = F0FTable::getInstance('Address', 'J2StoreTable');
+			// loadTable() returns a copy. getInstance() hands out one shared object, so every cached
+			// address would end up holding whichever address was loaded last (billing/shipping mix-up).
+			$address_table = J2Store::fof()->loadTable('Address', 'J2StoreTable');
 			$address_table->load($address_id);
 			$sets[$address_id] = $address_table;
 		}
